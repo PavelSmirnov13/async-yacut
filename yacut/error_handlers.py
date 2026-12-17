@@ -33,9 +33,9 @@ def internal_error(error):
     if _is_api_request():
         return (
             jsonify({'message': 'Внутренняя ошибка сервера'}),
-            500,
+            HTTPStatus.INTERNAL_SERVER_ERROR,
         )
     return (
         render_template('errors/500.html'),
-        500,
+        HTTPStatus.INTERNAL_SERVER_ERROR,
     )

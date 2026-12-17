@@ -1,60 +1,67 @@
-### Как запустить проект Yacut:
+# YaCut
 
-Клонировать репозиторий и перейти в него в командной строке:
+Сервис укорачивания ссылок. Позволяет создавать короткие ссылки
+для длинных URL, а также загружать файлы на Яндекс.Диск и получать
+короткие ссылки для их скачивания.
 
-```
-git clone 
-```
+## Возможности
 
-```
-cd yacut
-```
+- Генерация коротких ссылок (автоматически или пользовательский вариант).
+- API для создания и получения коротких ссылок.
+- Загрузка файлов на Яндекс.Диск через асинхронные запросы (aiohttp).
+- Редирект по короткой ссылке на оригинальный URL или скачивание файла.
 
-Cоздать и активировать виртуальное окружение:
+## Стек
 
-```
-python3 -m venv venv
-```
+- Python 3.12
+- Flask 3.0, Flask-SQLAlchemy 3.1, Flask-Migrate 4.0, Flask-WTF 1.2
+- SQLAlchemy 2.0, SQLite (dev)
+- aiohttp 3.9
+- pytest, flake8
 
-* Если у вас Linux/macOS
+## Развёртывание
 
-    ```
-    source venv/bin/activate
-    ```
+1. Клонировать репозиторий и перейти в него:
 
-* Если у вас windows
+   ```bash
+   git clone <url>
+   cd async-yacut
+   ```
 
-    ```
-    source venv/scripts/activate
-    ```
+2. Создать и активировать виртуальное окружение:
 
-Установить зависимости из файла requirements.txt:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate   # Linux/macOS
+   venv\Scripts\activate      # Windows
+   ```
 
-```
-python3 -m pip install --upgrade pip
-```
+3. Установить зависимости:
 
-```
-pip install -r requirements.txt
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Создать в директории проекта файл .env с четыремя переменными окружения:
+4. Создать файл `.env` в корне проекта:
 
-```
-FLASK_APP=yacut
-FLASK_ENV=development
-SECRET_KEY=your_secret_key
-DB=sqlite:///db.sqlite3
-```
+   ```
+   DATABASE_URI=sqlite:///db.sqlite3
+   SECRET_KEY=your_secret_key
+   DISK_TOKEN=your_yandex_disk_oauth_token
+   ```
 
-Создать базу данных и применить миграции:
+5. Применить миграции:
 
-```
-flask db upgrade
-```
+   ```bash
+   flask db upgrade
+   ```
 
-Запустить проект:
+6. Запустить сервер:
 
-```
-flask run
-```
+   ```bash
+   flask run
+   ```
+
+## Автор
+
+Pavel Smirnov

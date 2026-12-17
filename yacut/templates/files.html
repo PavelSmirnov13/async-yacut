@@ -3,68 +3,68 @@
 {% block title %}YaCut — загрузка файлов{% endblock %}
 
 {% block content %}
-<h1 class="text-center"><span style="color:red">Ya</span>Cut</h1>
-<p class="text-center my-4">Загрузите файлы на Яндекс.Диск и получите короткие ссылки</p>
+  <h1 class="text-center"><span style="color:red">Ya</span>Cut</h1>
+  <p class="text-center my-4">
+    Загрузите файлы на Яндекс.Диск и получите короткие ссылки
+  </p>
 
-<div class="row my-3 justify-content-center">
-  <div class="col-12 col-md-6">
-    <form method="post" enctype="multipart/form-data" novalidate id="upload-form">
-      {{ form.hidden_tag() }}
+  <div class="row my-3 justify-content-center">
+    <div class="col-12 col-md-6">
+      <form method="post" enctype="multipart/form-data" novalidate id="upload-form">
+        {{ form.hidden_tag() }}
 
-      <div class="mb-3">
-        {{ form.files(
-          class="form-control form-control-lg py-2" +
-                (" is-invalid" if form.files.errors else "")
-        ) }}
-        {% for error in form.files.errors %}
-          <p class="text-danger mt-1">{{ error }}</p>
-        {% endfor %}
-      </div>
-
-      {{ form.submit(class="btn btn-primary", value="Загрузить", id="submit-btn") }}
-    </form>
-  </div>
-</div>
-
-<div id="loading" class="text-center mt-3" style="display: none;">
-  <div class="spinner-border text-primary" role="status">
-    <span class="visually-hidden">Загрузка...</span>
-  </div>
-  <p class="text-muted mt-2">Загружаем файлы на Яндекс.Диск...</p>
-</div>
-
-{% if results %}
-  <div class="row mt-5 justify-content-center">
-    <div class="col-12 col-md-8">
-      <h5 class="text-center mb-3">Загруженные файлы</h5>
-      <table class="table table-striped">
-        <thead>
-          <tr>
-            <th>Файл</th>
-            <th>Короткая ссылка</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in results %}
-            <tr>
-              <td>{{ item.filename }}</td>
-              <td>
-                <a href="{{ url_for('main.redirect_view', short=item.short, _external=True) }}">
-                  {{ url_for('main.redirect_view', short=item.short, _external=True) }}
-                </a>
-              </td>
-            </tr>
+        <div class="mb-3">
+          {{ form.files(
+            class="form-control form-control-lg py-2" +
+                  (" is-invalid" if form.files.errors else "")
+          ) }}
+          {% for error in form.files.errors %}
+            <p class="text-danger mt-1">{{ error }}</p>
           {% endfor %}
-        </tbody>
-      </table>
+        </div>
+
+        {{ form.submit(class="btn btn-primary", value="Загрузить", id="submit-btn") }}
+      </form>
     </div>
   </div>
-{% endif %}
 
-<script>
-  document.getElementById('upload-form').addEventListener('submit', function () {
-    document.getElementById('submit-btn').disabled = true;
-    document.getElementById('loading').style.display = 'block';
-  });
-</script>
+  <div id="loading" class="text-center mt-3" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Загрузка...</span>
+    </div>
+    <p class="text-muted mt-2">Загружаем файлы на Яндекс.Диск...</p>
+  </div>
+
+  {% if results %}
+    <div class="row mt-5 justify-content-center">
+      <div class="col-12 col-md-8">
+        <h5 class="text-center mb-3">Загруженные файлы</h5>
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Файл</th>
+              <th>Короткая ссылка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in results %}
+              <tr>
+                <td>{{ item.filename }}</td>
+                <td>
+                  <a href="{{ item.short_url }}">{{ item.short_url }}</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <script>
+    document.getElementById('upload-form').addEventListener('submit', function () {
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('loading').style.display = 'block';
+    });
+  </script>
 {% endblock %}

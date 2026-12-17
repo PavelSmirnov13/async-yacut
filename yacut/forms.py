@@ -6,11 +6,17 @@ from wtforms.validators import (
     DataRequired,
     Length,
     Optional,
+    Regexp,
     URL,
     ValidationError,
 )
 
-from yacut.constants import MAX_CUSTOM_ID_LENGTH, RESERVED_IDS
+from yacut.constants import (
+    MAX_SHORT_LENGTH,
+    MAX_URL_LENGTH,
+    MSG_SHORT_ID_EXISTS,
+    RESERVED_IDS,
+)
 from yacut.models import URLMap
 
 
@@ -22,6 +28,10 @@ class URLForm(FlaskForm):
         validators=[
             DataRequired(message='Обязательное поле'),
             URL(message='Некорректная ссылка'),
+            Length(
+                max=MAX_URL_LENGTH,
+                message=f'Не более {MAX_URL_LENGTH} символов',
+            ),
         ],
     )
     custom_id = StringField(
@@ -29,8 +39,14 @@ class URLForm(FlaskForm):
         validators=[
             Optional(),
             Length(
-                max=MAX_CUSTOM_ID_LENGTH,
-                message=f'Не более {MAX_CUSTOM_ID_LENGTH} символов',
+                max=MAX_SHORT_LENGTH,
+                message=f'Не более {MAX_SHORT_LENGTH} символов',
+            ),
+            Regexp(
+                r'^[A-Za-z0-9]+$',
+                message=(
+                    'Допустимы только латинские буквы и цифры'
+                ),
             ),
         ],
     )
@@ -40,11 +56,9 @@ class URLForm(FlaskForm):
         """Проверить, что пользовательский short_id свободен."""
         if field.data and (
             field.data in RESERVED_IDS
-            or URLMap.query.filter_by(short=field.data).first()
+            or URLMap.get_by_short(field.data) is not None
         ):
-            raise ValidationError(
-                'Предложенный вариант короткой ссылки уже существует.'
-            )
+            raise ValidationError(MSG_SHORT_ID_EXISTS)
 
 
 class FileUploadForm(FlaskForm):
