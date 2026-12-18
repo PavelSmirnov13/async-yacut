@@ -16,14 +16,11 @@ from yacut.constants import (
     RESERVED_IDS,
     SHORT_ID_LENGTH,
 )
-
-
-class ShortIDExistsError(Exception):
-    """Короткий идентификатор уже занят."""
-
-
-class InvalidCustomIDError(Exception):
-    """Пользовательский идентификатор недопустим."""
+from yacut.exceptions import (
+    InvalidCustomIDError,
+    ShortIDExistsError,
+    ShortIDGenerationError,
+)
 
 
 class URLMap(db.Model):
@@ -70,17 +67,11 @@ class URLMap(db.Model):
             )
             if URLMap.get_by_short(short) is None:
                 return short
-        raise RuntimeError(MSG_GENERATION_FAILED)
+        raise ShortIDGenerationError(MSG_GENERATION_FAILED)
 
     @staticmethod
     def create(original, custom_id=None):
-        """Создать и сохранить запись URLMap.
-
-        Если custom_id задан — проверить его допустимость и занятость.
-        Если не задан — сгенерировать short автоматически.
-        При проблемах бросает ShortIDExistsError или
-        InvalidCustomIDError.
-        """
+        """Создать и сохранить запись URLMap."""
         if custom_id:
             if not URLMap.is_valid_custom_id(custom_id):
                 raise InvalidCustomIDError(MSG_INVALID_CUSTOM_ID)

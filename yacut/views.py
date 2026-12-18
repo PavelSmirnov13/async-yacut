@@ -1,13 +1,17 @@
 """View-функции пользовательского интерфейса YaCut."""
 from flask import Blueprint, flash, redirect, render_template
 
-from yacut.constants import MSG_SHORT_ID_EXISTS
-from yacut.forms import FileUploadForm, URLForm
-from yacut.models import (
+from yacut.constants import (
+    MSG_GENERATION_FAILED,
+    MSG_SHORT_ID_EXISTS,
+)
+from yacut.exceptions import (
     InvalidCustomIDError,
     ShortIDExistsError,
-    URLMap,
+    ShortIDGenerationError,
 )
+from yacut.forms import FileUploadForm, URLForm
+from yacut.models import URLMap
 from yacut.yandex_disk import upload_files
 
 bp = Blueprint('main', __name__)
@@ -26,6 +30,9 @@ def index():
             )
         except (ShortIDExistsError, InvalidCustomIDError):
             flash(MSG_SHORT_ID_EXISTS, 'error')
+            return render_template('index.html', form=form)
+        except ShortIDGenerationError:
+            flash(MSG_GENERATION_FAILED, 'error')
             return render_template('index.html', form=form)
         short_url = url_map.get_short_url()
     return render_template(

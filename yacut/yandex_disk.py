@@ -4,6 +4,7 @@ import asyncio
 import aiohttp
 from flask import current_app
 
+from yacut.exceptions import ShortIDGenerationError
 from yacut.models import URLMap
 
 DISK_API_BASE = 'https://cloud-api.yandex.net/v1/disk/resources'
@@ -51,7 +52,10 @@ def upload_files(files):
     results = asyncio.run(_upload_all(files))
     output = []
     for item in results:
-        url_map = URLMap.create(item['original'])
+        try:
+            url_map = URLMap.create(item['original'])
+        except ShortIDGenerationError:
+            continue
         output.append({
             'filename': item['filename'],
             'short_url': url_map.get_short_url(),

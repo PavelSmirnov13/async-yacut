@@ -12,6 +12,7 @@ from wtforms.validators import (
 )
 
 from yacut.constants import (
+    CUSTOM_ID_PATTERN,
     MAX_SHORT_LENGTH,
     MAX_URL_LENGTH,
     MSG_SHORT_ID_EXISTS,
@@ -43,7 +44,7 @@ class URLForm(FlaskForm):
                 message=f'Не более {MAX_SHORT_LENGTH} символов',
             ),
             Regexp(
-                r'^[A-Za-z0-9]+$',
+                CUSTOM_ID_PATTERN,
                 message=(
                     'Допустимы только латинские буквы и цифры'
                 ),

@@ -8,11 +8,12 @@ from yacut.constants import (
     MSG_NOT_FOUND,
     MSG_URL_REQUIRED,
 )
-from yacut.models import (
+from yacut.exceptions import (
     InvalidCustomIDError,
     ShortIDExistsError,
-    URLMap,
+    ShortIDGenerationError,
 )
+from yacut.models import URLMap
 
 bp = Blueprint('api', __name__, url_prefix='/api')
 
@@ -38,7 +39,11 @@ def create_short_link():
 
     try:
         url_map = URLMap.create(original, custom)
-    except (ShortIDExistsError, InvalidCustomIDError) as exc:
+    except (
+        ShortIDExistsError,
+        InvalidCustomIDError,
+        ShortIDGenerationError,
+    ) as exc:
         return (
             jsonify({'message': str(exc)}),
             HTTPStatus.BAD_REQUEST,
